@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Skill Assessment</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <nav>
+        <h2>CareerGuide</h2>
+        <a href="/">Home</a>
+    </nav>
+
+    <div class="form-container">
+
+        <h1>Student Skill Assessment</h1>
+
+        <form action="/result" method="POST">
+
+            <label>Your Name</label>
+            <input type="text" name="student_name"
+                   placeholder="Enter your name" required>
+
+            <h3>Select Your Skills</h3>
+
+            <div class="skills">
+
+                <label><input type="checkbox" name="skills" value="Python"> Python</label>
+
+                <label><input type="checkbox" name="skills" value="HTML"> HTML</label>
+
+                <label><input type="checkbox" name="skills" value="CSS"> CSS</label>
+
+                <label><input type="checkbox" name="skills" value="JavaScript"> JavaScript</label>
+
+                <label><input type="checkbox" name="skills" value="SQL"> SQL</label>
+
+                <label><input type="checkbox" name="skills" value="Excel"> Excel</label>
+
+                <label><input type="checkbox" name="skills" value="Git"> Git</label>
+
+            </div>
+
+            <div class="custom-skill-section">
+
+                <h3>Add Your Own Skills</h3>
+
+                <div class="custom-skill-input">
+
+                    <input type="text"
+                           id="customSkill"
+                           placeholder="Enter skill e.g. React, C++, Power BI">
+
+                    <button type="button" onclick="addSkill()">
+                        Add Skill
+                    </button>
+
+                </div>
+
+                <div id="customSkillList"></div>
+
+                <div id="customSkillInputs"></div>
+
+            </div>
+
+            <h3>Choose Your Career Goal</h3>
+
+            <select name="career_goal" required>
+
+                <option value="Python Developer">Python Developer</option>
+
+                <option value="Web Developer">Web Developer</option>
+
+                <option value="Data Analyst">Data Analyst</option>
+
+                <option value="Software Developer">Software Developer</option>
+
+            </select>
+
+            <button type="submit">Analyze My Skills</button>
+
+        </form>
+
+    </div>
+
+    <script>
+
+        function addSkill() {
+
+            const input = document.getElementById("customSkill");
+
+            const skill = input.value.trim();
+
+            if (skill === "") {
+                alert("Please enter a skill");
+                return;
+            }
+
+            const allSkills = document.querySelectorAll(
+                'input[name="skills"]'
+            );
+
+            let duplicate = false;
+
+            allSkills.forEach(function(item) {
+
+                if (item.value.toLowerCase() === skill.toLowerCase()) {
+                    duplicate = true;
+                }
+
+            });
+
+            if (duplicate) {
+                alert("This skill is already added");
+                input.value = "";
+                return;
+            }
+
+            const hiddenInput = document.createElement("input");
+
+            hiddenInput.type = "hidden";
+            hiddenInput.name = "skills";
+            hiddenInput.value = skill;
+
+            document.getElementById("customSkillInputs")
+                .appendChild(hiddenInput);
+
+            const tag = document.createElement("span");
+
+            tag.className = "skill-tag";
+            tag.textContent = skill;
+
+            document.getElementById("customSkillList")
+                .appendChild(tag);
+
+            input.value = "";
+
+            input.focus();
+
+        }
+
+        document.getElementById("customSkill").addEventListener(
+            "keydown",
+            function(event) {
+
+                if (event.key === "Enter") {
+
+                    event.preventDefault();
+
+                    addSkill();
+
+                }
+
+            }
+        );
+
+    </script>
+
+</body>
+</html>

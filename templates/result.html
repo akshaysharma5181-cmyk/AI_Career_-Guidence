@@ -1,0 +1,201 @@
+Ea
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Career Analysis Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <nav>
+        <h2>CareerGuide</h2>
+        <div>
+            <a href="/">Home</a>
+            <a href="/assessment">New Assessment</a>
+        </div>
+    </nav>
+
+    <div class="result-container">
+
+        <div class="result-header">
+            <p class="welcome-text">YOUR CAREER REPORT</p>
+            <h1>Welcome, {{ student["name"] }}!</h1>
+            <p>Here is your personal skill analysis and learning plan.</p>
+        </div>
+
+        <div class="career-banner">
+            <div>
+                <p>Your Selected Career</p>
+                <h2>{{ career }}</h2>
+            </div>
+            <span class="career-icon">🎯</span>
+        </div>
+
+        <h2 class="section-title">Your Overview</h2>
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <span class="stat-icon">💻</span>
+                <h3>{{ skills|length }}</h3>
+                <p>Current Skills</p>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-icon">📚</span>
+                <h3>{{ required|length }}</h3>
+                <p>Required Skills</p>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-icon">🎯</span>
+                <h3>{{ missing_skills|length }}</h3>
+                <p>Skills to Learn</p>
+            </div>
+
+            <div class="stat-card">
+                <span class="stat-icon">✅</span>
+                <h3>{{ completed|length }}/{{ roadmap|length }}</h3>
+                <p>Completed Tasks</p>
+            </div>
+
+        </div>
+
+        <div class="result-card">
+            <h2>Your Current Skills</h2>
+
+            <div class="skill-list">
+                {% for skill in skills %}
+                    <span class="skill-tag">{{ skill }}</span>
+                {% else %}
+                    <p>No skills selected.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="result-card">
+            <h2>Required Skills for {{ career }}</h2>
+
+            <div class="skill-list">
+                {% for skill in required %}
+                    <span class="required-tag">{{ skill }}</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="result-card">
+
+            <h2>Skill Gap Analysis</h2>
+
+            <p class="section-description">
+                These are the required skills that you have not selected yet.
+            </p>
+
+            {% for skill in missing_skills %}
+                <p class="missing-skill">• {{ skill }}</p>
+            {% else %}
+                <p class="success-message">
+                    Great! You have selected all required skills.
+                </p>
+            {% endfor %}
+
+            <div class="match-info">
+
+                <div class="match-heading">
+                    <span>Required Skill Coverage</span>
+
+                    <strong>
+                        {{ (((required|length - missing_skills|length) / required|length) * 100)|round|int }}%
+                    </strong>
+                </div>
+
+                <div class="progress-bar">
+                    <div class="match-fill"
+                         data-width="{{ (((required|length - missing_skills|length) / required|length) * 100)|round }}">
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="result-card roadmap-card">
+
+            <h2>Your Learning Roadmap</h2>
+
+            <p class="section-description">
+                Complete these steps to improve your skills.
+            </p>
+
+            <form action="{{ url_for('update_progress', student_id=student['id']) }}"
+                  method="POST">
+
+                <div class="roadmap-list">
+
+                    {% for task in roadmap %}
+
+                        <label class="roadmap-item">
+
+                            <input type="checkbox"
+                                   name="completed"
+                                   value="{{ task }}"
+                                   {% if task in completed %}checked{% endif %}>
+
+                            <span>{{ task }}</span>
+
+                        </label>
+
+                    {% endfor %}
+
+                </div>
+
+                <button type="submit">Save My Progress</button>
+
+            </form>
+
+            <div class="progress-summary">
+
+                <div class="match-heading">
+                    <span>Your Learning Progress</span>
+
+                    <strong>
+                        {{ ((completed|length / roadmap|length) * 100)|round|int }}%
+                    </strong>
+                </div>
+
+                <p>
+                    {{ completed|length }} out of {{ roadmap|length }} tasks completed
+                </p>
+
+                <div class="progress-bar">
+                    <div class="progress-fill"
+                         data-width="{{ ((completed|length / roadmap|length) * 100)|round }}">
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="result-footer">
+
+            <a href="/assessment" class="new-assessment-btn">
+                Take Another Assessment
+            </a>
+
+            <a href="/" class="home-link">
+                Back to Home
+            </a>
+
+        </div>
+
+    </div>
+
+    <script>
+        document.querySelectorAll("[data-width]").forEach(function(bar) {
+            bar.style.width = bar.dataset.width + "%";
+        });
+    </script>
+
+</body>
+</html>
